@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard FEIRNNR</title>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
+
+.header {
+    background: linear-gradient(90deg, #002147, #004a99);
+    color: white;
+    padding: 20px;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: auto;
+}
+
+.logo { height: 80px; }
+.titulo { text-align: center; }
+.titulo h1 { margin: 0; font-size: 1.6rem; }
+.titulo p { margin: 6px 0 0; font-size: 0.95rem; }
+
+.cards {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 24px 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: white;
+    padding: 20px 28px;
+    border-radius: 15px;
+    min-width: 200px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    border-top: 5px solid #c62828;
+}
+
+.card h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.numero {
+    font-size: 48px;
+    font-weight: bold;
+    color: #c62828;
+    line-height: 1;
+}
+
+.video {
+    display: flex;
+    justify-content: center;
+    margin: 0 20px 30px;
+}
+
+.video-box {
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+
+.video-box img {
+    display: block;
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.footer {
+    text-align: center;
+    padding: 10px;
+    font-size: 0.78rem;
+    color: #999;
+}
+
+.acciones {
+    text-align: center;
+    margin: 0 20px 14px;
+}
+
+.boton-csv {
+    display: inline-block;
+    padding: 11px 20px;
+    border-radius: 8px;
+    background: #004a99;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.boton-csv:hover { background: #002147; }
+</style>
+</head>
+
+<body>
+<div class="header">
+    <div class="header-content">
+        <img src="{% static 'img/logo_cit.png' %}" class="logo" alt="CIT">
+        <div class="titulo">
+            <h1>CONTEO INTELIGENTE</h1>
+            <p>FEIRNNR · UNIVERSIDAD NACIONAL DE LOJA</p>
+        </div>
+        <img src="{% static 'img/logo_unl.jpg' %}" class="logo" alt="UNL">
+    </div>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <h3>Personas Salida</h3>
+        <div class="numero" id="personas_salida">{{ total_personas_salida }}</div>
+    </div>
+    <div class="card">
+        <h3>Personas Entrada</h3>
+        <div class="numero" id="personas_entrada">{{ total_personas_entrada }}</div>
+    </div>
+    <div class="card">
+        <h3>Autos Salida</h3>
+        <div class="numero" id="autos_salida">{{ total_autos_salida }}</div>
+    </div>
+    <div class="card">
+        <h3>Autos Entrada</h3>
+        <div class="numero" id="autos_entrada">{{ total_autos_entrada }}</div>
+    </div>
+</div>
+
+<div class="video">
+    <div class="video-box">
+        <img src="{% url 'video_feed' %}" width="900" alt="Stream en vivo">
+    </div>
+</div>
+
+<div class="acciones">
+    <a class="boton-csv" href="{% url 'descargar_csv' %}">
+        Descargar CSV
+    </a>
+</div>
+
+<div class="footer">Actualización automática cada 5 segundos</div>
+
+<script>
+(function () {
+    const campos = ['personas_entrada', 'personas_salida',
+                    'autos_entrada', 'autos_salida'];
+
+    async function actualizarTotales() {
+        try {
+            const resp = await fetch('/estadisticas_json/');
+            if (!resp.ok) return;
+            const data = await resp.json();
+            campos.forEach(c => {
+                const el = document.getElementById(c);
+                if (el && data[c] !== undefined) el.textContent = data[c];
+            });
+        } catch (e) {
+            // Falla silenciosa de conexión.
+        }
+    }
+
+    setInterval(actualizarTotales, 5000);
+})();
+</script>
+</body>
+</html>
